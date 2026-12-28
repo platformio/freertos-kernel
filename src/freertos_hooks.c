@@ -7,13 +7,15 @@
 #include "FreeRTOS.h"
 #include "task.h"
 
+#if !defined(_WIN32) /* Windows: see freertos_hooks_windows_*.c */
+
 #define FREERTOS_WEAK __attribute__((weak))
 
 /* Read these in a debugger after a stop */
 const char *volatile pcFreeRTOSStoppedIn = NULL;
 volatile int iFreeRTOSStoppedAtLine = 0;
 
-#if defined(_WIN32) || defined(__linux__) || defined(__APPLE__)
+#if defined(__linux__) || defined(__APPLE__)
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -68,3 +70,5 @@ FREERTOS_WEAK void vApplicationMallocFailedHook(void)
     prvStop("out of memory", "raise configTOTAL_HEAP_SIZE", 0);
 }
 #endif
+
+#endif /* !_WIN32 */

@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        project:
+          - examples/two-tasks
+          - examples/sensor-queue
+          - examples/button-interrupt
+          - tests/kernel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install platformio
+      # The projects use the library from the registry; here they must use this commit
+      - name: Use the library of this commit
+        shell: bash
+        run: |
+          python - <<'EOF'
+          import pathlib, re
+          ini = pathlib.Path("${{ matrix.project }}/platformio.ini")
+          text = ini.read_text(encoding="utf-8")
+          ini.write_text(re.sub(r"platformio/FreeRTOS-Kernel.*", "file://../../", text), encoding="utf-8")
+          EOF
+      - run: pio run -d ${{ matrix.project }}
+      - name: Run the kernel test on the computer
+        if: matrix.project == 'tests/kernel'
+        run: pio run -d tests/kernel -e native -t exec

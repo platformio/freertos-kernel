@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/platformio/platformio-core/develop/platformio/assets/schema/library.json",
+  "name": "FreeRTOS-Kernel",
+  "version": "11.3.300",
+  "description": "The official FreeRTOS kernel, unchanged, ready for PlatformIO. One line in platformio.ini: the right port for your Cortex-M chip, the interrupt handlers, the STM32 HAL tick and a safe default configuration. Also runs on your computer, without a board.",
+  "keywords": [
+    "freertos",
+    "rtos",
+    "kernel",
+    "scheduler",
+    "multitasking",
+    "task",
+    "queue",
+    "mutex",
+    "semaphore",
+    "cortex-m",
+    "stm32"
+  ],
+  "homepage": "https://www.freertos.org",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/platformio/freertos-kernel.git"
+  },
+  "authors": [
+    {
+      "name": "PlatformIO Labs",
+      "email": "contact@piolabs.com",
+      "url": "https://piolabs.com",
+      "maintainer": true
+    },
+    {
+      "name": "FreeRTOS",
+      "url": "https://github.com/FreeRTOS/FreeRTOS-Kernel"
+    }
+  ],
+  "license": "MIT",
+  "frameworks": "*",
+  "platforms": [
+    "ststm32",
+    "native"
+  ],
+  "headers": [
+    "FreeRTOS.h",
+    "task.h",
+    "queue.h",
+    "semphr.h",
+    "timers.h",
+    "event_groups.h",
+    "stream_buffer.h",
+    "message_buffer.h"
+  ],
+  "build": {
+    "srcDir": ".",
+    "includeDir": "kernel/include",
+    "srcFilter": [
+      "-<*>",
+      "+<src/*.c>",
+      "+<kernel/*.c>"
+    ],
+    "extraScript": "scripts/pio_library.py"
+  },
+  "export": {
+    "exclude": [
+      ".github",
+      "scripts/update_kernel.py"
+    ]
+  }
+}

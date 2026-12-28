@@ -81,6 +81,15 @@ static void low_task(void *arg)
     vTaskDelete(NULL);
 }
 
+/* --- a function of the project replaces the default of the library ---
+ * The default stops the program, so the test cannot go on if it is used. */
+static volatile int malloc_failed_calls;
+
+void vApplicationMallocFailedHook(void)
+{
+    malloc_failed_calls++;
+}
+
 static volatile int timer_calls;
 
 static void timer_callback(TimerHandle_t timer)
@@ -182,6 +191,9 @@ static void test_task(void *arg)
         vPortFree(block);
         check(block && xPortGetFreeHeapSize() == free_before, "heap");
     }
+
+    check(pvPortMalloc(configTOTAL_HEAP_SIZE) == NULL && malloc_failed_calls == 1,
+          "own vApplicationMallocFailedHook replaces the default");
 
     check(uxTaskGetStackHighWaterMark(NULL) > 0, "stack is large enough");
 

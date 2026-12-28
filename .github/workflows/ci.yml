@@ -37,3 +37,16 @@ jobs:
       - name: Run the kernel test on the computer
         if: matrix.project == 'tests/kernel'
         run: pio run -d tests/kernel -e native -t exec
+      # TEMPORARY: diagnose the native link failure on Windows
+      - name: Diagnose
+        if: failure() && runner.os == 'Windows'
+        shell: bash
+        run: |
+          gcc --version | head -1; ld --version | head -1; which gcc ld
+          obj=$(find ${{ matrix.project }}/.pio/build/native -name freertos_hooks.o | head -1)
+          echo "$obj"; nm "$obj"; objdump -t "$obj"
+          echo 'int main(void){return 0;}' > /tmp/x.c
+          printf '__attribute__((weak)) void hook(void){}\n' > /tmp/a.c
+          printf 'void hook(void);\nint main(void){hook();return 0;}\n' > /tmp/b.c
+          gcc -c /tmp/a.c -o /tmp/a.o && gcc -c /tmp/b.c -o /tmp/b.o && nm /tmp/a.o && gcc /tmp/b.o /tmp/a.o -o /tmp/t.exe && echo MINIMAL-LINK-OK
+          pio run -d ${{ matrix.project }} -e native -v 2>&1 | grep -E "program.exe|gcc .* -o " | head -5

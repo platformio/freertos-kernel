@@ -57,8 +57,7 @@
       "+<src/*.c>",
       "+<kernel/*.c>"
     ],
-    "extraScript": "scripts/pio_library.py",
-    "libArchive": false
+    "extraScript": "scripts/pio_library.py"
   },
   "export": {
     "exclude": [
